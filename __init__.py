@@ -102,7 +102,7 @@ class ElapsedTimeNode:
         }
 
     RETURN_TYPES = ("INT", "STRING", "STRING")
-    RETURN_NAMES = ("elapsed_ms", "time_1", "time_2")
+    RETURN_NAMES = ("elapsed_ms", "elapsed_sec", "time_1", "time_2")
     FUNCTION = "run"
     CATEGORY = "utils-leo/time"
 
@@ -130,7 +130,7 @@ class ElapsedTimeNode:
             end = end if end is not None else now
             start = _state["start_ms"] or end
 
-        return (int(round(end - start)), fmt_ms(start), fmt_ms(end))
+        return (int(round(end - start)), int(round(end - start)/1000), fmt_ms(start), fmt_ms(end))
 
 
 NODE_CLASS_MAPPINGS = {
