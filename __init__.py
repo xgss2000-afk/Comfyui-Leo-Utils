@@ -101,7 +101,7 @@ class ElapsedTimeNode:
             "hidden": {"prompt": "PROMPT", "unique_id": "UNIQUE_ID"},
         }
 
-    RETURN_TYPES = ("INT", "STRING", "STRING")
+    RETURN_TYPES = ("INT", "INT", "STRING", "STRING")
     RETURN_NAMES = ("elapsed_ms", "elapsed_sec", "time_1", "time_2")
     FUNCTION = "run"
     CATEGORY = "utils-leo/time"
@@ -133,11 +133,61 @@ class ElapsedTimeNode:
         return (int(round(end - start)), int(round(end - start)/1000), fmt_ms(start), fmt_ms(end))
 
 
+# ---------- 节点3：获取视频信息 ----------
+class VideoInfoNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"video": ("VIDEO",)}}
+
+    RETURN_TYPES = ("IMAGE", "AUDIO", "FLOAT", "COMBO", "COMBO", "FLOAT", "INT")
+    RETURN_NAMES = (
+        "images", "audio", "fps", "bit_depth", "color_space", "duration", "images_count",
+    )
+    FUNCTION = "run"
+    CATEGORY = "utils-leo/video"
+
+    def run(self, video):
+        components = video.get_components()
+        images = components.images
+        audio = components.audio
+        fps = float(components.frame_rate) if components.frame_rate else 0.0
+
+        try:
+            bit_depth = video.get_bit_depth()
+        except Exception:
+            bit_depth = 8
+        try:
+            color_space = video.get_color_space()
+        except Exception:
+            color_space = "sRGB"
+
+        # 优先用视频自身的时长；没有时用「帧数 / 帧率」兜底
+        duration = None
+        try:
+            duration = float(video.get_duration())
+        except Exception:
+            pass
+        if not duration or duration <= 0:
+            try:
+                duration = images.shape[0] / fps if fps else 0.0
+            except Exception:
+                duration = 0.0
+
+        try:
+            images_count = int(images.shape[0])
+        except Exception:
+            images_count = 0
+
+        return (images, audio, fps, bit_depth, color_space, float(duration), images_count)
+
+
 NODE_CLASS_MAPPINGS = {
     "CurrentTimeNode": CurrentTimeNode,
     "ElapsedTimeNode": ElapsedTimeNode,
+    "VideoInfoNode": VideoInfoNode,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "CurrentTimeNode": "当前时间 (yyyymmdd hh24:mi:ss)",
     "ElapsedTimeNode": "耗时计算 (ms)",
+    "VideoInfoNode": "获取视频信息",
 }
