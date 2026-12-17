@@ -182,12 +182,12 @@ class VideoInfoNode:
 
 
 NODE_CLASS_MAPPINGS = {
-    "CurrentTimeNode": CurrentTimeNode,
-    "ElapsedTimeNode": ElapsedTimeNode,
-    "VideoInfoNode": VideoInfoNode,
+    "Leo_CurrentTimeNode": CurrentTimeNode,
+    "Leo_ElapsedTimeNode": ElapsedTimeNode,
+    "Leo_VideoInfoNode": VideoInfoNode,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "CurrentTimeNode": "当前时间 (yyyymmdd hh24:mi:ss)",
-    "ElapsedTimeNode": "耗时计算 (ms)",
-    "VideoInfoNode": "获取视频信息",
+    "Leo_CurrentTimeNode": "当前时间 (yyyymmdd hh24:mi:ss)",
+    "Leo_ElapsedTimeNode": "耗时计算 (ms)",
+    "Leo_VideoInfoNode": "获取视频信息",
 }
