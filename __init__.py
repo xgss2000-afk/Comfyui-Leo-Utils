@@ -24,11 +24,34 @@ def _install_hooks():
         if not getattr(PE, "_time_tools_hooked", False):
             orig_msg = PE.add_message
 
-            def wrapped_msg(self, event, data, broadcast, *a, **kw):
+            # 按原方法签名定位 event 参数，兼容 (event, data, broadcast) 与
+            # (run, event, data, broadcast) 两种版本
+            try:
+                import inspect
+                params = [
+                    p.name for p in inspect.signature(orig_msg).parameters.values()
+                    if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+                ]
+                if params and params[0] == "self":
+                    params = params[1:]
+                event_index = params.index("event") if "event" in params else None
+            except Exception:
+                event_index = None
+
+            def wrapped_msg(self, *args, **kwargs):
+                event = kwargs.get("event")
+                if event is None:
+                    if event_index is not None and len(args) > event_index:
+                        event = args[event_index]
+                    else:
+                        # 原方法被别的插件包装过、签名丢失时，按位置兜底
+                        event = args[1] if len(args) >= 2 and isinstance(args[1], str) else None
+                        if event is None and args:
+                            event = args[0]
                 if event == "execution_start":
                     _state["start_ms"] = time.time() * 1000
                     _state["finish"] = {}
-                return orig_msg(self, event, data, broadcast, *a, **kw)
+                return orig_msg(self, *args, **kwargs)
 
             PE.add_message = wrapped_msg
             PE._time_tools_hooked = True
